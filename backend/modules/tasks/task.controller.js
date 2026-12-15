@@ -2,8 +2,8 @@ import * as taskService from './task.service.js';
 
 export const getTasks = async (req, res, next) => {
   try {
-    const tasks = await taskService.getTasksByUser(req.user.id, req.query);
-    res.status(200).json({ success: true, count: tasks.length, tasks });
+    const data = await taskService.getTasksByUser(req.user.id, req.query);
+    res.status(200).json({ success: true, count: data.tasks.length, ...data });
   } catch (error) {
     next(error);
   }

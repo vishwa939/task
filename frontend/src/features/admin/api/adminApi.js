@@ -9,3 +9,8 @@ export const getUserTasksById = async (userId) => {
   const { data } = await client.get(`/admin/users/${userId}/tasks`);
   return data;
 };
+
+export const deleteAdminUser = async (userId) => {
+  const { data } = await client.delete(`/admin/users/${userId}`);
+  return data;
+};

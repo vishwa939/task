@@ -1,11 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { CheckSquare, Users } from 'lucide-react';
 import DashboardNavbar from '../../../shared/components/DashboardNavbar';
-import { getAdminUsers, getUserTasksById } from '../api/adminApi';
+import { useToast } from '../../../shared/context/ToastContext';
+import { useAuth } from '../../auth/context/AuthContext';
+import { deleteAdminUser, getAdminUsers, getUserTasksById } from '../api/adminApi';
 import UserTable from '../components/UserTable';
 import UserTasksModal from '../components/UserTasksModal';
 
 const AdminDashboard = () => {
+  const { user: currentUser } = useAuth();
+  const { showToast } = useToast();
   const [stats, setStats] = useState({ totalUsers: 0, totalTasks: 0, users: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -14,25 +19,39 @@ const AdminDashboard = () => {
   const [userTasks, setUserTasks] = useState([]);
   const [tasksLoading, setTasksLoading] = useState(false);
 
-  useEffect(() => {
-    const loadUsers = async () => {
-      setLoading(true);
-      setError('');
-      try {
-        const data = await getAdminUsers();
-        setStats({
-          totalUsers: data.totalUsers,
-          totalTasks: data.totalTasks,
-          users: data.users,
-        });
-      } catch (err) {
-        setError(err.response?.data?.message || 'Failed to load users');
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadUsers();
+  const loadUsers = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await getAdminUsers();
+      setStats({
+        totalUsers: data.totalUsers,
+        totalTasks: data.totalTasks,
+        users: data.users,
+      });
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to load users');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    loadUsers();
+  }, [loadUsers]);
+
+  const handleDeleteUser = async (targetUser) => {
+    if (!window.confirm(`Delete user "${targetUser.name}" and all their tasks?`)) return;
+    try {
+      await deleteAdminUser(targetUser._id);
+      showToast(`Deleted user "${targetUser.name}"`);
+      loadUsers();
+    } catch (err) {
+      const msg = err.response?.data?.message || 'Failed to delete user';
+      setError(msg);
+      showToast(msg, 'error');
+    }
+  };
 
   const handleSelectUser = async (user) => {
     setSelectedUser(user);
@@ -51,7 +70,12 @@ const AdminDashboard = () => {
     <div className="min-h-screen bg-slate-50">
       <DashboardNavbar />
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+      <motion.main
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6"
+      >
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Admin Panel</h1>
           <p className="text-sm text-slate-600">
@@ -90,9 +114,14 @@ const AdminDashboard = () => {
         {loading ? (
           <div className="h-48 animate-pulse rounded-2xl bg-slate-200" />
         ) : (
-          <UserTable users={stats.users} onSelectUser={handleSelectUser} />
+          <UserTable
+            users={stats.users}
+            currentUserId={currentUser?.id}
+            onSelectUser={handleSelectUser}
+            onDeleteUser={handleDeleteUser}
+          />
         )}
-      </main>
+      </motion.main>
 
       <UserTasksModal
         isOpen={Boolean(selectedUser)}

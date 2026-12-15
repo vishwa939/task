@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './features/auth/context/AuthContext';
+import { ToastProvider } from './shared/context/ToastContext';
 import ProtectedRoute from './shared/components/ProtectedRoute';
 import HomePage from './features/landing/pages/HomePage';
 import AboutPage from './features/landing/pages/AboutPage';
@@ -18,8 +19,9 @@ const FallbackRedirect = () => {
 
 const App = () => {
   return (
-    <AuthProvider>
-      <BrowserRouter>
+    <ToastProvider>
+      <AuthProvider>
+        <BrowserRouter>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
@@ -48,6 +50,7 @@ const App = () => {
         </Routes>
       </BrowserRouter>
     </AuthProvider>
+  </ToastProvider>
   );
 };
 

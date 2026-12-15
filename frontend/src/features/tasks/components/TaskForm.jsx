@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 
 const initialForm = {
@@ -52,8 +53,13 @@ const TaskForm = ({ isOpen, onClose, onSubmit, initialData, submitting }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+        className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+      >
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h2 className="text-lg font-bold text-slate-900">
             {initialData ? 'Edit Task' : 'Add New Task'}
@@ -148,7 +154,7 @@ const TaskForm = ({ isOpen, onClose, onSubmit, initialData, submitting }) => {
             </button>
           </div>
         </form>
-      </div>
+      </motion.div>
     </div>
   );
 };

@@ -3,7 +3,10 @@ import Task from './task.model.js';
 /**
  * Fetch tasks belonging to the authenticated user with optional search and status filters.
  */
-export const getTasksByUser = async (userId, { search, status, priority, sortBy, order }) => {
+export const getTasksByUser = async (
+  userId,
+  { search, status, priority, sortBy, order, page = 1, limit = 10 }
+) => {
   const query = { user: userId };
 
   if (status && ['Pending', 'Completed'].includes(status)) {
@@ -23,7 +26,21 @@ export const getTasksByUser = async (userId, { search, status, priority, sortBy,
   const sortField = allowedSortFields.includes(sortBy) ? sortBy : 'createdAt';
   const sortOrder = order === 'asc' ? 1 : -1;
 
-  return Task.find(query).sort({ [sortField]: sortOrder });
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10) || 10));
+  const skip = (pageNum - 1) * limitNum;
+
+  const [tasks, total] = await Promise.all([
+    Task.find(query).sort({ [sortField]: sortOrder }).skip(skip).limit(limitNum),
+    Task.countDocuments(query),
+  ]);
+
+  return {
+    tasks,
+    total,
+    page: pageNum,
+    totalPages: Math.max(1, Math.ceil(total / limitNum)),
+  };
 };
 
 /**

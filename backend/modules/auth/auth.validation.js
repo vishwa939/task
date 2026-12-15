@@ -31,3 +31,12 @@ export const loginValidation = [
     .normalizeEmail(),
   body('password').notEmpty().withMessage('Password is required'),
 ];
+
+export const changePasswordValidation = [
+  body('currentPassword').notEmpty().withMessage('Current password is required'),
+  body('newPassword')
+    .notEmpty()
+    .withMessage('New password is required')
+    .isLength({ min: 6, max: 100 })
+    .withMessage('New password must be at least 6 characters'),
+];

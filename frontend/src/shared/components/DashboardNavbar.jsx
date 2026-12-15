@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CheckSquare, LogOut, Shield, User } from 'lucide-react';
+import { CheckSquare, KeyRound, LogOut, Shield, User } from 'lucide-react';
 import { useAuth } from '../../features/auth/context/AuthContext';
+import ChangePasswordModal from '../../features/auth/components/ChangePasswordModal';
 
 const DashboardNavbar = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [isPwOpen, setIsPwOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -15,7 +18,7 @@ const DashboardNavbar = () => {
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
         <Link
-          to={user?.role === 'admin' ? '/admin' : '/dashboard'}
+          to="/"
           className="flex items-center gap-2 text-lg font-bold text-slate-900"
         >
           <CheckSquare className="h-6 w-6 text-indigo-600" />
@@ -42,6 +45,15 @@ const DashboardNavbar = () => {
           </div>
 
           <button
+            onClick={() => setIsPwOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            title="Change Password"
+          >
+            <KeyRound className="h-4 w-4" />
+            <span className="hidden sm:inline">Password</span>
+          </button>
+
+          <button
             onClick={handleLogout}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
           >
@@ -50,6 +62,8 @@ const DashboardNavbar = () => {
           </button>
         </div>
       </div>
+
+      <ChangePasswordModal isOpen={isPwOpen} onClose={() => setIsPwOpen(false)} />
     </header>
   );
 };

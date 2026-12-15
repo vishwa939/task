@@ -14,3 +14,8 @@ export const fetchCurrentUser = async () => {
   const { data } = await client.get('/auth/me');
   return data;
 };
+
+export const changePassword = async (payload) => {
+  const { data } = await client.put('/auth/change-password', payload);
+  return data;
+};

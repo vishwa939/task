@@ -1,11 +1,12 @@
+import { AnimatePresence } from 'framer-motion';
 import TaskCard from './TaskCard';
 
 const TaskList = ({ tasks, loading, onEdit, onDelete, onToggleStatus }) => {
   if (loading) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="space-y-3">
         {[1, 2, 3].map((n) => (
-          <div key={n} className="h-44 animate-pulse rounded-2xl bg-slate-200" />
+          <div key={n} className="h-20 animate-pulse rounded-xl bg-slate-200" />
         ))}
       </div>
     );
@@ -23,16 +24,18 @@ const TaskList = ({ tasks, loading, onEdit, onDelete, onToggleStatus }) => {
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {tasks.map((task) => (
-        <TaskCard
-          key={task._id}
-          task={task}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          onToggleStatus={onToggleStatus}
-        />
-      ))}
+    <div className="space-y-3">
+      <AnimatePresence mode="popLayout">
+        {tasks.map((task) => (
+          <TaskCard
+            key={task._id}
+            task={task}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            onToggleStatus={onToggleStatus}
+          />
+        ))}
+      </AnimatePresence>
     </div>
   );
 };

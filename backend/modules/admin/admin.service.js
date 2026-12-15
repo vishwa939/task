@@ -61,3 +61,25 @@ export const getUserTasks = async (userId) => {
   const tasks = await Task.find({ user: userId }).sort({ createdAt: -1 }).lean();
   return { user, tasks };
 };
+
+/**
+ * Delete a user and all of their tasks (preventing self-deletion).
+ */
+export const deleteUserAndTasks = async (targetUserId, currentAdminId) => {
+  if (targetUserId === currentAdminId) {
+    const err = new Error('Admins cannot delete their own account');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const user = await User.findById(targetUserId);
+  if (!user) {
+    const err = new Error('User not found');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  await Task.deleteMany({ user: targetUserId });
+  await user.deleteOne();
+  return { id: targetUserId };
+};

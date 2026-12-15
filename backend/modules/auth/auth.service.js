@@ -62,3 +62,19 @@ export const getCurrentUser = async (userId) => {
   }
   return user;
 };
+
+/**
+ * Change password for the currently authenticated user.
+ */
+export const changePassword = async (userId, { currentPassword, newPassword }) => {
+  const user = await User.findById(userId).select('+password');
+  if (!user || !(await user.matchPassword(currentPassword))) {
+    const err = new Error('Current password is incorrect');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  user.password = newPassword;
+  await user.save();
+  return { message: 'Password updated successfully' };
+};

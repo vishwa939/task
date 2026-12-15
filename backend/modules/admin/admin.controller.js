@@ -17,3 +17,12 @@ export const getUserTasks = async (req, res, next) => {
     next(error);
   }
 };
+
+export const deleteUser = async (req, res, next) => {
+  try {
+    await adminService.deleteUserAndTasks(req.params.id, req.user.id);
+    res.status(200).json({ success: true, message: 'User and their tasks deleted' });
+  } catch (error) {
+    next(error);
+  }
+};

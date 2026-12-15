@@ -1,17 +1,21 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LogIn } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Eye, EyeOff, LogIn } from 'lucide-react';
 import PublicNavbar from '../../../shared/components/PublicNavbar';
 import { loginUser } from '../api/authApi';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../../../shared/context/ToastContext';
 
 const LoginPage = () => {
   const [form, setForm] = useState({ email: '', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const { login } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
 
   const validate = () => {
@@ -32,6 +36,7 @@ const LoginPage = () => {
     try {
       const data = await loginUser(form);
       login(data.token, data.user);
+      showToast('Signed in successfully');
       navigate(data.user.role === 'admin' ? '/admin' : '/dashboard', { replace: true });
     } catch (err) {
       setApiError(err.response?.data?.message || 'Login failed. Please try again.');
@@ -45,7 +50,12 @@ const LoginPage = () => {
       <PublicNavbar />
 
       <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-16 sm:px-6">
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
+        >
           <div className="flex items-center gap-2 text-indigo-600">
             <LogIn className="h-6 w-6" />
             <h1 className="text-2xl font-bold text-slate-900">Sign In</h1>
@@ -73,13 +83,23 @@ const LoginPage = () => {
 
             <div>
               <label className="block text-sm font-medium text-slate-700">Password</label>
-              <input
-                type="password"
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-                placeholder="••••••••"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-              />
+              <div className="relative mt-1">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  placeholder="••••••••"
+                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-10 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  aria-label="Toggle password visibility"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
               {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password}</p>}
             </div>
 
@@ -98,7 +118,7 @@ const LoginPage = () => {
               Register
             </Link>
           </p>
-        </div>
+        </motion.div>
       </div>
     </div>
   );

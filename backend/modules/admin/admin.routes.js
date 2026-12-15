@@ -9,5 +9,6 @@ router.use(protect, authorizeRoles('admin'));
 
 router.get('/users', adminController.getUsers);
 router.get('/users/:id/tasks', adminController.getUserTasks);
+router.delete('/users/:id', adminController.deleteUser);
 
 export default router;

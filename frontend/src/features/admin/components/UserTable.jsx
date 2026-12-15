@@ -1,6 +1,6 @@
-import { Eye } from 'lucide-react';
+import { Eye, Trash2 } from 'lucide-react';
 
-const UserTable = ({ users, onSelectUser }) => {
+const UserTable = ({ users, currentUserId, onSelectUser, onDeleteUser }) => {
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="overflow-x-auto">
@@ -40,16 +40,30 @@ const UserTable = ({ users, onSelectUser }) => {
                 <td className="px-6 py-4 text-amber-600">{u.pendingTasks}</td>
                 <td className="px-6 py-4 text-emerald-600">{u.completedTasks}</td>
                 <td className="px-6 py-4 text-right">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSelectUser(u);
-                    }}
-                    className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
-                  >
-                    <Eye className="h-3.5 w-3.5" />
-                    <span>View Tasks</span>
-                  </button>
+                  <div className="inline-flex items-center gap-2">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectUser(u);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      <span>View Tasks</span>
+                    </button>
+                    {u._id !== currentUserId && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeleteUser(u);
+                        }}
+                        className="rounded-lg p-1.5 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                        title="Delete user"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
