@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { CheckSquare, Users } from 'lucide-react';
+import { CheckSquare, Download, Users } from 'lucide-react';
 import DashboardNavbar from '../../../shared/components/DashboardNavbar';
 import { useToast } from '../../../shared/context/ToastContext';
+import { exportToCsv } from '../../../shared/utils/exportCsv';
 import { useAuth } from '../../auth/context/AuthContext';
 import { deleteAdminUser, getAdminUsers, getUserTasksById } from '../api/adminApi';
 import UserTable from '../components/UserTable';
@@ -67,6 +68,24 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleExportUsersCsv = () => {
+    if (!stats.users.length) {
+      showToast('No users to export', 'error');
+      return;
+    }
+    const headers = ['Name', 'Email', 'Role', 'TotalTasks', 'PendingTasks', 'CompletedTasks'];
+    const rows = stats.users.map((u) => [
+      u.name,
+      u.email,
+      u.role,
+      u.totalTasks,
+      u.pendingTasks,
+      u.completedTasks,
+    ]);
+    exportToCsv('users_report.csv', headers, rows);
+    showToast('Exported users_report.csv');
+  };
+
   return (
     <div className="min-h-screen bg-slate-50">
       <DashboardNavbar />
@@ -77,11 +96,20 @@ const AdminDashboard = () => {
         transition={{ duration: 0.3 }}
         className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6"
       >
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Admin Panel</h1>
-          <p className="text-sm text-slate-600">
-            Monitor registered users and click any user to inspect their tasks.
-          </p>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">Admin Panel</h1>
+            <p className="text-sm text-slate-600">
+              Monitor registered users and click any user to inspect their tasks.
+            </p>
+          </div>
+          <button
+            onClick={handleExportUsersCsv}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+          >
+            <Download className="h-4 w-4" />
+            <span>Export CSV</span>
+          </button>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
