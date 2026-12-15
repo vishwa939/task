@@ -5,7 +5,7 @@ import Task from './task.model.js';
  */
 export const getTasksByUser = async (
   userId,
-  { search, status, priority, sortBy, order, page = 1, limit = 10 }
+  { search, status, priority, dueFilter, sortBy, order, page = 1, limit = 10 }
 ) => {
   const query = { user: userId };
 
@@ -15,6 +15,25 @@ export const getTasksByUser = async (
 
   if (priority && ['High', 'Medium', 'Low'].includes(priority)) {
     query.priority = priority;
+  }
+
+  if (dueFilter) {
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const endOfToday = new Date(startOfToday);
+    endOfToday.setHours(23, 59, 59, 999);
+
+    if (dueFilter === 'today') {
+      query.dueDate = { $gte: startOfToday, $lte: endOfToday };
+    } else if (dueFilter === 'week') {
+      const endOfWeek = new Date(startOfToday);
+      endOfWeek.setDate(endOfWeek.getDate() + 7);
+      endOfWeek.setHours(23, 59, 59, 999);
+      query.dueDate = { $gte: startOfToday, $lte: endOfWeek };
+    } else if (dueFilter === 'overdue') {
+      query.dueDate = { $lt: startOfToday };
+      query.status = 'Pending';
+    }
   }
 
   if (search && search.trim()) {

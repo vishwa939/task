@@ -45,6 +45,17 @@ const TaskFilters = ({ filters, onChange }) => {
         </select>
 
         <select
+          value={filters.dueFilter}
+          onChange={(e) => onChange({ ...filters, dueFilter: e.target.value })}
+          className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none"
+        >
+          <option value="">All Dates</option>
+          <option value="today">Due Today</option>
+          <option value="week">This Week</option>
+          <option value="overdue">Overdue</option>
+        </select>
+
+        <select
           value={`${filters.sortBy}:${filters.order}`}
           onChange={(e) => {
             const [sortBy, order] = e.target.value.split(':');

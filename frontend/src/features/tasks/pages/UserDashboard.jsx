@@ -16,6 +16,7 @@ const UserDashboard = () => {
     search: '',
     status: '',
     priority: '',
+    dueFilter: '',
     sortBy: 'createdAt',
     order: 'desc',
     page: 1,

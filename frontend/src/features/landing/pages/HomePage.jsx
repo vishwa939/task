@@ -40,7 +40,7 @@ const HomePage = () => {
           className="mx-auto max-w-6xl px-4 pt-16 pb-12 text-center sm:px-6 lg:pt-24"
         >
           <span className="inline-flex items-center rounded-full bg-indigo-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-wide text-indigo-700 ring-1 ring-indigo-200">
-            MERN Stack • Modular Monolith
+            Smart Task Management • Built for Productivity
           </span>
           <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
             Organize your work with <span className="text-indigo-600">TaskFlow</span>

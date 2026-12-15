@@ -1,8 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
 import { CheckSquare } from 'lucide-react';
+import { useAuth } from '../../features/auth/context/AuthContext';
 
 const PublicNavbar = () => {
   const { pathname } = useLocation();
+  const { user, token } = useAuth();
 
   const linkClass = (path) =>
     `text-sm font-medium transition-colors ${
@@ -24,12 +26,21 @@ const PublicNavbar = () => {
           <Link to="/about" className={linkClass('/about')}>
             About
           </Link>
-          <Link
-            to="/login"
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
-          >
-            Login
-          </Link>
+          {token && user ? (
+            <Link
+              to={user.role === 'admin' ? '/admin' : '/dashboard'}
+              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+            >
+              Dashboard
+            </Link>
+          ) : (
+            <Link
+              to="/login"
+              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+            >
+              Login
+            </Link>
+          )}
         </nav>
       </div>
     </header>
