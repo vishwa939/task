@@ -1,5 +1,33 @@
 # TaskFlow — Assignment Submission Guide
 
+## 1. Project Overview & Features
+**TaskFlow** is a full-stack **Task Management System** built with the **MERN Stack** using a **Modular Monolith** architecture. It provides a public landing experience, JWT-based authentication, and **Role-Based Access Control (RBAC)** with two dedicated panels:
+- **Public Pages:** Home (`/`) with hero, feature cards, dashboard preview, and interactive footer; About (`/about`).
+- **Authentication:** Separate Sign In (`/login`) and Create Account (`/register`) pages with inline validation, password visibility toggle, and Change Password modal.
+- **User Panel (`/dashboard`):** Create, Edit, Delete, Toggle Status (`Pending` / `Completed`), Search, Filter (Status & Priority), Sort, Pagination, Export CSV, and top-right Toast notifications.
+- **Admin Panel (`/admin`):** View Total Users & Total Tasks, inspect any user's tasks in a modal, and delete users (with cascade task deletion).
+
+---
+
+## 2. Technology Stack & Implementation Details
+- **Frontend:** React.js (Vite), Tailwind CSS, React Router v6, Axios, Framer Motion, Lucide React
+- **Backend:** Node.js, Express.js (ES Modules), `express-validator`, `bcryptjs`, `jsonwebtoken`, `helmet`, `cors`, `express-rate-limit`, `express-mongo-sanitize`
+- **Database:** MongoDB with Mongoose ODM (indexed schemas + aggregation pipelines)
+
+### Modular Monolith Structure
+```text
+task/
+├── backend/          # ES Modules: config/, shared/, modules/{auth,tasks,admin}/
+└── frontend/         # React + Vite: src/shared/, src/features/{landing,auth,tasks,admin}/
+```
+
+### Key API Endpoints
+- **Auth:** `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `PUT /api/auth/change-password`
+- **Tasks (User):** `GET /api/tasks`, `POST /api/tasks`, `PUT /api/tasks/:id`, `DELETE /api/tasks/:id`
+- **Admin (RBAC):** `GET /api/admin/users`, `GET /api/admin/users/:id/tasks`, `DELETE /api/admin/users/:id`
+
+---
+
 ## 3. Screenshots of the Completed Application
 
 1. **Landing Page (`/`):** Hero section (`Organize your work with TaskFlow`), 4 feature cards, interactive Dashboard Preview, and 4-column interactive Footer.
