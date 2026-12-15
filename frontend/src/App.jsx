@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider } from './features/auth/context/AuthContext';
+import { AuthProvider, useAuth } from './features/auth/context/AuthContext';
 import ProtectedRoute from './shared/components/ProtectedRoute';
 import HomePage from './features/landing/pages/HomePage';
 import AboutPage from './features/landing/pages/AboutPage';
@@ -7,6 +7,14 @@ import LoginPage from './features/auth/pages/LoginPage';
 import RegisterPage from './features/auth/pages/RegisterPage';
 import UserDashboard from './features/tasks/pages/UserDashboard';
 import AdminDashboard from './features/admin/pages/AdminDashboard';
+
+const FallbackRedirect = () => {
+  const { user, token } = useAuth();
+  if (token && user) {
+    return <Navigate to={user.role === 'admin' ? '/admin' : '/dashboard'} replace />;
+  }
+  return <Navigate to="/" replace />;
+};
 
 const App = () => {
   return (
@@ -36,7 +44,7 @@ const App = () => {
             }
           />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<FallbackRedirect />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

@@ -22,8 +22,8 @@ const UserDashboard = () => {
   const [editingTask, setEditingTask] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const loadTasks = useCallback(async () => {
-    setLoading(true);
+  const loadTasks = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const data = await getTasks(filters);
@@ -50,7 +50,7 @@ const UserDashboard = () => {
       }
       setIsFormOpen(false);
       setEditingTask(null);
-      loadTasks();
+      loadTasks(true);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to save task');
     } finally {
@@ -62,7 +62,7 @@ const UserDashboard = () => {
     const nextStatus = task.status === 'Pending' ? 'Completed' : 'Pending';
     try {
       await updateTask(task._id, { status: nextStatus });
-      loadTasks();
+      loadTasks(true);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to update status');
     }
@@ -72,7 +72,7 @@ const UserDashboard = () => {
     if (!window.confirm(`Delete "${task.title}"?`)) return;
     try {
       await deleteTask(task._id);
-      loadTasks();
+      loadTasks(true);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to delete task');
     }

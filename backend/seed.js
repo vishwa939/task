@@ -6,7 +6,7 @@ const seedAdmin = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI);
 
-    const adminEmail = 'admin@taskflow.com';
+    const adminEmail = 'admin@gmail.com';
     const existingAdmin = await User.findOne({ email: adminEmail });
 
     if (existingAdmin) {
@@ -15,10 +15,10 @@ const seedAdmin = async () => {
       await User.create({
         name: 'System Admin',
         email: adminEmail,
-        password: 'Admin@123',
+        password: '12341234',
         role: 'admin',
       });
-      console.log('Default admin created:', adminEmail, '/ Admin@123');
+      console.log('Default admin created:', adminEmail, '/ 12341234');
     }
 
     await mongoose.disconnect();
