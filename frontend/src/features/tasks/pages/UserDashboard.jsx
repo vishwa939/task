@@ -22,6 +22,7 @@ const UserDashboard = () => {
     limit: 6,
   });
   const [totalPages, setTotalPages] = useState(1);
+  const [stats, setStats] = useState({ totalTasks: 0, pendingTasks: 0, completedTasks: 0 });
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
@@ -35,6 +36,7 @@ const UserDashboard = () => {
       const data = await getTasks(filters);
       setTasks(data.tasks);
       setTotalPages(data.totalPages || 1);
+      if (data.stats) setStats(data.stats);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load tasks');
     } finally {
@@ -87,7 +89,11 @@ const UserDashboard = () => {
     try {
       await deleteTask(task._id);
       setToast({ type: 'success', message: 'Task deleted' });
-      loadTasks(true);
+      if (tasks.length === 1 && filters.page > 1) {
+        setFilters((f) => ({ ...f, page: f.page - 1 }));
+      } else {
+        loadTasks(true);
+      }
     } catch (err) {
       const msg = err.response?.data?.message || 'Failed to delete task';
       setError(msg);
@@ -165,7 +171,7 @@ const UserDashboard = () => {
             </div>
             <div>
               <p className="text-xs font-medium uppercase text-slate-500">Total Tasks</p>
-              <p className="text-2xl font-bold text-slate-900">{tasks.length}</p>
+              <p className="text-2xl font-bold text-slate-900">{stats.totalTasks}</p>
             </div>
           </div>
           <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -174,7 +180,7 @@ const UserDashboard = () => {
             </div>
             <div>
               <p className="text-xs font-medium uppercase text-slate-500">Pending</p>
-              <p className="text-2xl font-bold text-amber-600">{pendingCount}</p>
+              <p className="text-2xl font-bold text-amber-600">{stats.pendingTasks}</p>
             </div>
           </div>
           <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -183,7 +189,7 @@ const UserDashboard = () => {
             </div>
             <div>
               <p className="text-xs font-medium uppercase text-slate-500">Completed</p>
-              <p className="text-2xl font-bold text-emerald-600">{completedCount}</p>
+              <p className="text-2xl font-bold text-emerald-600">{stats.completedTasks}</p>
             </div>
           </div>
         </div>

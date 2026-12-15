@@ -30,9 +30,12 @@ export const getTasksByUser = async (
   const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10) || 10));
   const skip = (pageNum - 1) * limitNum;
 
-  const [tasks, total] = await Promise.all([
+  const [tasks, total, totalTasks, pendingTasks, completedTasks] = await Promise.all([
     Task.find(query).sort({ [sortField]: sortOrder }).skip(skip).limit(limitNum),
     Task.countDocuments(query),
+    Task.countDocuments({ user: userId }),
+    Task.countDocuments({ user: userId, status: 'Pending' }),
+    Task.countDocuments({ user: userId, status: 'Completed' }),
   ]);
 
   return {
@@ -40,6 +43,7 @@ export const getTasksByUser = async (
     total,
     page: pageNum,
     totalPages: Math.max(1, Math.ceil(total / limitNum)),
+    stats: { totalTasks, pendingTasks, completedTasks },
   };
 };
 

@@ -39,10 +39,9 @@ const RegisterPage = () => {
 
     setSubmitting(true);
     try {
-      const data = await registerUser(form);
-      login(data.token, data.user);
-      showToast('Account created successfully');
-      navigate('/dashboard', { replace: true });
+      await registerUser(form);
+      showToast('Account created! Please sign in.');
+      navigate('/login', { replace: true });
     } catch (err) {
       const msg = err.response?.data?.message || 'Registration failed. Please try again.';
       setApiError(msg);

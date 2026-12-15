@@ -17,6 +17,15 @@ const FallbackRedirect = () => {
   return <Navigate to="/" replace />;
 };
 
+const PublicOnlyRoute = ({ children }) => {
+  const { user, token, loading } = useAuth();
+  if (loading) return null;
+  if (token && user) {
+    return <Navigate to={user.role === 'admin' ? '/admin' : '/dashboard'} replace />;
+  }
+  return children;
+};
+
 const App = () => {
   return (
     <ToastProvider>
@@ -25,8 +34,22 @@ const App = () => {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route
+            path="/login"
+            element={
+              <PublicOnlyRoute>
+                <LoginPage />
+              </PublicOnlyRoute>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <PublicOnlyRoute>
+                <RegisterPage />
+              </PublicOnlyRoute>
+            }
+          />
 
           <Route
             path="/dashboard"

@@ -59,8 +59,9 @@ const AdminDashboard = () => {
     try {
       const data = await getUserTasksById(user._id);
       setUserTasks(data.tasks);
-    } catch {
+    } catch (err) {
       setUserTasks([]);
+      showToast(err.response?.data?.message || 'Failed to load user tasks', 'error');
     } finally {
       setTasksLoading(false);
     }
